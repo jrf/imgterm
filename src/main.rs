@@ -465,8 +465,9 @@ fn handle_event(
                         KeyCode::Char('+') | KeyCode::Char('=') => app.zoom_in(),
                         KeyCode::Char('-') | KeyCode::Char('_') => app.zoom_out(),
                         KeyCode::Char('0') => app.reset_zoom(),
-                        KeyCode::Left | KeyCode::Char('h') if app.zoom > 1.0 => app.pan(-1.0, 0.0),
-                        KeyCode::Right | KeyCode::Char('l') if app.zoom > 1.0 => app.pan(1.0, 0.0),
+                        // Left/Right always navigate; h/l pan instead while zoomed.
+                        KeyCode::Char('h') if app.zoom > 1.0 => app.pan(-1.0, 0.0),
+                        KeyCode::Char('l') if app.zoom > 1.0 => app.pan(1.0, 0.0),
                         KeyCode::Up | KeyCode::Char('k') if app.zoom > 1.0 => app.pan(0.0, -1.0),
                         KeyCode::Down | KeyCode::Char('j') if app.zoom > 1.0 => app.pan(0.0, 1.0),
                         KeyCode::Left | KeyCode::Char('h') => app.prev(),
@@ -1090,6 +1091,37 @@ mod tests {
         app.loaded = Some(RgbaImage::new(16, 16));
         app.loaded_revision = 1;
         app
+    }
+
+    #[test]
+    fn arrows_navigate_while_zoomed_and_hl_pan() {
+        use crossterm::event::{Event, KeyEvent, KeyModifiers};
+
+        let mut app = fullscreen_app();
+        app.images = vec![
+            PathBuf::from("/nonexistent/a.png"),
+            PathBuf::from("/nonexistent/b.png"),
+            PathBuf::from("/nonexistent/c.png"),
+        ];
+        app.current = 1;
+        app.zoom_in();
+        assert!(app.zoom > 1.0);
+        let mut drag = None;
+        let press = |code| Event::Key(KeyEvent::new(code, KeyModifiers::NONE));
+
+        // h/l pan the zoomed image without changing it.
+        super::handle_event(&mut app, press(KeyCode::Char('l')), &mut drag).unwrap();
+        assert_eq!(app.current, 1);
+        assert!(app.zoom > 1.0);
+
+        // Arrows still move between images, which resets zoom.
+        super::handle_event(&mut app, press(KeyCode::Right), &mut drag).unwrap();
+        assert_eq!(app.current, 2);
+        assert_eq!(app.zoom, 1.0);
+
+        app.zoom_in();
+        super::handle_event(&mut app, press(KeyCode::Left), &mut drag).unwrap();
+        assert_eq!(app.current, 1);
     }
 
     #[test]

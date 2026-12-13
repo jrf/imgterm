@@ -285,7 +285,7 @@ fn draw_fullscreen(frame: &mut Frame, app: &mut App) {
             String::new()
         };
         let hint = if app.zoom > 1.0 {
-            " drag/hjkl: pan  wheel/+/-: zoom  0: reset  ?: help  q: quit "
+            " drag/hjkl: pan  \u{2190}/\u{2192}: navigate  wheel/+/-: zoom  0: reset  ?: help  q: quit "
         } else {
             " \u{2190}/\u{2192}: navigate  wheel/+/-: zoom  ?: help  q: quit "
         };
@@ -613,7 +613,7 @@ fn draw_help_popup(frame: &mut Frame, app: &App) {
         ("+/- Wheel", "Zoom in / out"),
         ("hjkl / Drag", "Pan when zoomed (left drag)"),
         ("\u{2190} / \u{2192}", "Previous / next image"),
-        ("h / l", "Previous / next image"),
+        ("h / l", "Previous / next image (unzoomed)"),
         ("Home / End", "Jump to first / last"),
         ("0", "Reset zoom to fit"),
         ("d / D", "Trash / permanently delete image"),
