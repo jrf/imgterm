@@ -39,7 +39,7 @@ Themes load from `~/.config/imgterm/config.toml` (`theme`, `theme_catalog`). `-t
 | `d` `D` | Trash / permanently delete, with confirm |
 | `o` | Directory picker |
 | `t` | Theme picker |
-| `+` `-` `0` | Zoom in, out, fit. `hjkl` pans when zoomed |
+| `+` `-` `0` | Zoom in, out, fit. `hjkl` pans when zoomed; `←` `→` still change images |
 | Mouse wheel | Zoom in / out over the fullscreen image viewport |
 | Left-button drag | Pan the zoomed fullscreen image |
 | `Esc` | Back, or quit from the gallery |
